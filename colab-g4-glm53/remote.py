@@ -103,7 +103,10 @@ def main():
     with urllib.request.urlopen(CF_URL, timeout=120) as response, binary.open("xb") as f:
         shutil.copyfileobj(response, f)
     with binary.open("rb") as f:
-        if hashlib.file_digest(f, "sha256").hexdigest() != CF_SHA:
+        digest = hashlib.sha256()
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(block)
+        if digest.hexdigest() != CF_SHA:
             raise RuntimeError("cloudflared release digest mismatch")
     install(binary, EDGE / "cloudflared", edge, 0o700)
     binary.unlink()

@@ -18,7 +18,11 @@ case "$CTX" in 131072|262144) ;; *) exit 2 ;; esac
 cd "$WORK"
 # No automatic apt upgrades or unpinned pip installs. The base image is trusted separately.
 for tool in git cmake ninja nvcc; do command -v "$tool" >/dev/null; done
-python3 -m venv --system-site-packages "$WORK/venv"
+if [ -f "$WORK/requirements.lock" ]; then
+  python3 -m venv "$WORK/venv"
+else
+  python3 -m venv --system-site-packages "$WORK/venv"
+fi
 PY="$WORK/venv/bin/python"
 if [ -f "$WORK/requirements.lock" ]; then
   "$PY" -m pip --isolated install --require-hashes --only-binary=:all: -r "$WORK/requirements.lock"

@@ -104,6 +104,7 @@ def start(a):
     success = False
     try:
         # No auto-reuse or retry. Refuse a session name already known to Colab.
+        cli("sessions", stdout=subprocess.DEVNULL)
         existing = subprocess.run([CLI, "status", "-s", a.session],
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if existing.returncode == 0:

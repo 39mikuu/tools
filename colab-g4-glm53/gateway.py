@@ -11,6 +11,7 @@ import threading
 ROUTES = {("GET", "/v1/models"), ("POST", "/v1/chat/completions"),
           ("POST", "/v1/completions"), ("POST", "/v1/messages"),
           ("POST", "/v1/messages/count_tokens"), ("POST", "/v1/responses")}
+BACKEND_PORT = 8090
 MAX_BODY = 32 * 1024 * 1024
 MAX_STREAMS = 8
 TIMEOUT = 900
@@ -85,7 +86,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Origin"):
             return self.reject(403)
         # Exact paths only; never forward URL queries, arbitrary paths or management requests.
-        if (self.command, self.path) not in ROUTES:
+        route = self.path
+        if route in ("/v1/messages?beta=true", "/v1/messages/count_tokens?beta=true"):
+            route = route.split("?", 1)[0]
+        if (self.command, route) not in ROUTES:
             return self.reject(404)
         if self.headers.get_all("Transfer-Encoding") or self.headers.get("Expect"):
             return self.reject(400)
@@ -118,7 +122,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reject(400)
             if vals:
                 headers[name] = vals[0]
-        conn = http.client.HTTPConnection("127.0.0.1", 8090, timeout=TIMEOUT)
+        conn = http.client.HTTPConnection("127.0.0.1", BACKEND_PORT, timeout=TIMEOUT)
         started = False
         try:
             conn.request(self.command, self.path, body=body, headers=headers)

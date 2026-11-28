@@ -67,7 +67,7 @@ also send CF-Access-Client-Id and CF-Access-Client-Secret using the client's cus
 headers feature. Do not disable TLS verification. No Web UI, model management, or
 arbitrary proxy paths are exposed. The gateway allows models, chat/completions,
 completions, messages, messages/count_tokens and responses. Streaming is supported
-by the proxy design but must be tested with your client. Some clients' optional
+by the proxy design but must be tested with your client. The Anthropic beta=true query on the messages endpoints is allowed; other optional
 endpoints and query parameters are intentionally not supported.
 
 ## Stop and billing
