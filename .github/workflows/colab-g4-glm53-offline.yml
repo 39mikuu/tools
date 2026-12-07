@@ -1,0 +1,36 @@
+name: Colab Gateway Offline CI
+
+on:
+  pull_request:
+    paths:
+      - 'colab-g4-glm53/**'
+      - '.github/workflows/colab-g4-glm53-offline.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'colab-g4-glm53/**'
+      - '.github/workflows/colab-g4-glm53-offline.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: colab-g4-glm53
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check shell syntax without executing scripts
+        run: |
+          for script in provision.sh start.sh stop.sh tunnel.sh; do
+            bash -n "$script"
+          done
+      - name: Compile Python sources
+        run: python3 -m py_compile controller.py gateway.py remote.py test_gateway.py
+      - name: Test gateway against a local fake backend
+        run: python3 -m unittest -v test_gateway
