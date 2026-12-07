@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.token
+*.secret
+secrets.json
+api-key
+*.env
